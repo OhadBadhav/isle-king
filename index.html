@@ -4386,7 +4386,7 @@ function waitCard(title,text){
 function endOnline(msg){ dropSeat(); Net.match=null; Net.hold=null; Net.online=false; Net.down=false; Net.members=[]; G=null; clearUI(); renderNetBar(); showLobby(`<p class="err">${msg}</p>`); }
 function bootNet(){
   const room=(new URLSearchParams(location.search).get("room")||"").toUpperCase(), saved=savedSeat(), s=store.get("catanSeat",tabStore())||(saved&&saved.room===room?saved:null);
-  if(s&&onlineHost()) rejoinSeat(s); else if(!G) renderLobby(); }
+  if(s&&onlineHost()) rejoinSeat(s); else if(!G&&(Net.online||lobbyState==="home")) renderLobby(); }      // somebody quick may already be joining: leave their page alone
 function leaveGame(){
   const over=G&&G.winner!=null, ends=Net.online&&Net.isHost&&!Net.members.some(m=>m.on&&m.id!==Net.clientId);      // the game goes on as long as somebody is there to run it
   if(!over&&!confirm(!Net.online?"Leave the game? You can resume it from the home screen.":ends?"Leave and end the game? Nobody else is connected.":"Leave the game? Your seat is kept: you can rejoin from the home screen.")) return;

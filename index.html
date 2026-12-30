@@ -4279,7 +4279,7 @@ document.getElementById("tradeDock").addEventListener("click",ev=>{
 function relay(to,payload,decks){ if(Net.ws&&Net.ws.readyState===1) Net.ws.send(JSON.stringify({type:"relay", to, payload, decks})); }
 // Online games run on the server that sent this page (start-server.bat, the public link). GitHub Pages only has files, so there they
 // go to the server named here: only its name, without https://, for example isle-king.onrender.com
-const ONLINE_SERVER="";
+const ONLINE_SERVER="isle-king.onrender.com";
 const onlineHost=()=>/\.github\.io$/i.test(location.host)?ONLINE_SERVER:location.host;
 const farServer=()=>!!onlineHost()&&onlineHost()!==location.host;      // a free server falls asleep when nobody plays
 const noServer=()=>location.host?"Online games are not set up on this address yet.":"Online games need the server. Run start-server.bat, then open the address it shows.";

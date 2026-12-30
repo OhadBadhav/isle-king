@@ -2529,7 +2529,7 @@ let SVG_DEFS=buildDefs();
 
 // ---------- pieces ----------
 const PIECE_STROKE="rgba(25,16,8,.75)";
-const SETTLE_SCALE=1.3;
+const SETTLE_SCALE=1.5, CITY_SCALE=1.15;      // how big the buildings stand on the board (a metropolis and a city wall go with the city)
 function settlementSVG(col,stroke=PIECE_STROKE){
   return `<g transform="scale(${SETTLE_SCALE})">`+settlementShape(col,stroke)+`</g>`; }
 function settlementShape(col,stroke){
@@ -2540,11 +2540,13 @@ function settlementShape(col,stroke){
     `<path d="M-4.2,-9.3L4.4,-13.1" stroke="${shade(col,.4)}" stroke-width="1.1"/>`+
     `<rect x="-6.4" y="2.2" width="3.6" height="5.6" fill="rgba(0,0,0,.38)"/>`; }
 // outline of each building [scale, path], for the light around it
-const BUILD_LINE={settlement:[SETTLE_SCALE,"M-10,8L-10,-2L-4.5,-9.5L4.5,-13.5L10,-6L10,4L1,8Z"], city:[1,"M-15,9L-15,-12L-10,-15L-1,-15L-1,-7.2L8.5,-11L14,-4L14,5L5,9Z"],
-  metro:[1,"M-15.4,9V-9L-16.6,-8.6L-11,-20L-5.6,-9.4Q-3.6,-13.2 0,-13.6Q3.6,-13.2 5.6,-9.4L11,-20L16.6,-8.6L15.4,-9V9Q0,14 -15.4,9Z"]};
+const BUILD_LINE={settlement:[SETTLE_SCALE,"M-10,8L-10,-2L-4.5,-9.5L4.5,-13.5L10,-6L10,4L1,8Z"], city:[CITY_SCALE,"M-15,9L-15,-12L-10,-15L-1,-15L-1,-7.2L8.5,-11L14,-4L14,5L5,9Z"],
+  metro:[CITY_SCALE,"M-15.4,9V-9L-16.6,-8.6L-11,-20L-5.6,-9.4Q-3.6,-13.2 0,-13.6Q3.6,-13.2 5.6,-9.4L11,-20L16.6,-8.6L15.4,-9V9Q0,14 -15.4,9Z"]};
 function buildGlow(kind,cls=""){ const [sc,d]=BUILD_LINE[kind];
   return `<g class="bglow ${cls}" transform="scale(${sc})">`+[["g0",18],["g1",13.5],["g2",6.5]].map(([c,w])=>`<path class="${c}" d="${d}" stroke-width="${F(w/sc)}"/>`).join("")+`</g>`; }
-function citySVG(col,stroke=PIECE_STROKE){
+const cityScaled=art=>`<g transform="scale(${CITY_SCALE})">${art}</g>`;
+const citySVG=(col,stroke)=>cityScaled(cityShape(col,stroke));
+function cityShape(col,stroke=PIECE_STROKE){
   const dk=shade(col,-.38), rf=shade(col,-.16), tp=shade(col,.22);
   return `<ellipse cx="0" cy="9.6" rx="17" ry="4.2" fill="rgba(0,0,0,.35)"/><g stroke="${stroke}" stroke-width="1" stroke-linejoin="round">`+
     `<path d="M-6,9L-6,-12L-1,-15L-1,6Z" fill="${dk}"/><path d="M-15,-12L-10,-15L-1,-15L-6,-12Z" fill="${tp}"/><path d="M-15,9L-15,-12L-6,-12L-6,9Z" fill="${col}"/>`+
@@ -2668,9 +2670,9 @@ function glowNewPieces(){
 // a city is heavier: it falls from higher up, throws up more rubble, hardly bounces and shakes the ground further away; the settlement it replaces is flattened under it
 const DROP_FALL=520, DROP_MS=1000;              // touchdown, and the moment the house stands still
 // H: height of the fall, fl: the floor line below the vertex, line: outline, dust/chip/crack: [how many, nearest, how much further], hop: how high the number tokens jump, reach: how far away
-const DROP_HOUSE={H:230, fl:8*SETTLE_SCALE, sc:SETTLE_SCALE, line:BUILD_LINE.settlement[1], w:1, rx:16, dust:[14,27,17], puff:4.5, chip:[11,14,34], crack:[7,26,12], hop:6, reach:60,
+const DROP_HOUSE={H:230, fl:8*SETTLE_SCALE, sc:SETTLE_SCALE, line:BUILD_LINE.settlement[1], w:1, rx:18, dust:[14,27,17], puff:4.5, chip:[11,14,34], crack:[7,26,12], hop:6, reach:60,
   land:[[55,"scale(1.36,.58)"],[190,"translateY(-12px) scale(.9,1.16)"],[310,"scale(1.15,.84)"],[395,"translateY(-2px) scale(.96,1.06)"],[480,"none"]]};
-const DROP_CITY={H:300, fl:9, sc:1, line:BUILD_LINE.city[1], w:1.3, rx:19, dust:[22,38,24], puff:6, chip:[18,20,46], crack:[10,38,20], hop:9, reach:170,
+const DROP_CITY={H:300, fl:9*CITY_SCALE, sc:CITY_SCALE, line:BUILD_LINE.city[1], w:1.3, rx:22, dust:[22,38,24], puff:6, chip:[18,20,46], crack:[10,38,20], hop:9, reach:170,
   land:[[60,"scale(1.26,.66)"],[190,"translateY(-5px) scale(.94,1.09)"],[290,"scale(1.09,.9)"],[385,"scale(.98,1.03)"],[480,"none"]]};
 function playDropFx(drops){
   const ly=svg.querySelector("#lyKn"), g=BOARD.geo, L=DROP_FALL/DROP_MS;
@@ -2690,7 +2692,7 @@ function playDropFx(drops){
       `<g class="dr-cracks">${cracks}</g><ellipse class="dr-sh" cx="${city?0:2}" cy=".8" rx="${K.rx}" ry="4.7" fill="#000"/>${crush?`<g class="dr-old"><g transform="translate(0,${-FL})">${settlementSVG(col)}</g></g>`:""}<g class="dr-back">${back}</g>`+
       `<g class="dr-tail"><g transform="scale(${K.w},1)"><path d="M-12,-14Q-7,-70 0,-135Q8,-70 13,-14Z" fill="url(#gDrop${vid})"/>${[[-15,48],[-6,86],[6,70],[15,40]].map(([x,h])=>`<line class="dr-streak" x1="${x}" y1="-26" x2="${x}" y2="${-26-h}"/>`).join("")}</g></g>`+
       `<g class="dr-house">${house(`<g class="dr-glow"><path d="${line}" stroke="${col}" stroke-width="${F(17/K.sc)}" stroke-opacity=".55"/><path d="${line}" stroke="#fff" stroke-width="${F(7.8/K.sc)}"/></g>`+
-        (city?citySVG(col):settlementShape(col,PIECE_STROKE)).replace(/^<ellipse[^>]*>/,"")+`<path class="dr-flash" d="${line}" fill="#fff"/>`)}</g><g class="dr-front">${front}</g><g>${chips}</g>`;
+        (city?cityShape(col):settlementShape(col,PIECE_STROKE)).replace(/^<ellipse[^>]*>/,"")+`<path class="dr-flash" d="${line}" fill="#fff"/>`)}</g><g class="dr-front">${front}</g><g>${chips}</g>`;
     ly.appendChild(n);
     const q=s=>n.querySelector(s), all=s=>[...n.querySelectorAll(s)], N=16, fall=[], tail=[], sh=[], at=ms=>ms/DROP_MS;
     for(let i=0;i<=N;i++){ const t=i/N, y=F(-H*(1-t*t)), z=1+.5*(1-t);                                   // speeds up; bigger while it is still close to you
@@ -2891,15 +2893,15 @@ function render(){
       continue; }
     const city=o.cities.has(v.id), cls=fxNewPieces.has((city?"c":"s")+v.id)?"pop":"";
     const mt=city?metroTrackAt(v.id):null, wall=city&&G.ck&&o.walls.has(v.id);
-    const art=mt?metroSVG(o.color,mt):city?citySVG(o.color):settlementSVG(o.color);
+    const art=mt?cityScaled(metroSVG(o.color,mt)):city?citySVG(o.color):settlementSVG(o.color);
     // one you can choose (or that others are choosing from) lights up; while its ✓ is waiting, the piece on top of it has the light
     const pk=isVertexPickable(v.id), cand=tp&&tp.opts.includes(v.id), here=preview&&preview.vid===v.id, loss=cand&&tp.trash?"loss":"", idle=!pk||here?"still":"";
     const glow=(pk||cand)&&!here?buildGlow(mt?"metro":city?"city":"settlement",`${loss} ${pk?"":"idle"} ${vtxSel(v.id)?"on":""}`):"";
-    s+=`<g transform="translate(${F(v.x)},${F(v.y)})" data-bld="${v.id}" ${pk?`class="bpick ${preview&&!here?"dim":""}" data-type="vertex" data-id="${v.id}"`:'style="pointer-events:none"'}>${wall?wallSVG():''}`+
-       (pk||cand?`<g class="bp-size"><g class="bp-art ${loss} ${idle}">${glow}<g class="${cls}">${art}</g></g></g>${pk?'<ellipse cy="-3" rx="19" ry="18" fill="transparent"/>':""}`:`<g class="${cls}">${art}</g>`)+`</g>`; }
+    s+=`<g transform="translate(${F(v.x)},${F(v.y)})" data-bld="${v.id}" ${pk?`class="bpick ${preview&&!here?"dim":""}" data-type="vertex" data-id="${v.id}"`:'style="pointer-events:none"'}>${wall?cityScaled(wallSVG()):''}`+
+       (pk||cand?`<g class="bp-size"><g class="bp-art ${loss} ${idle}">${glow}<g class="${cls}">${art}</g></g></g>${pk?'<ellipse cy="-3" rx="21" ry="20" fill="transparent"/>':""}`:`<g class="${cls}">${art}</g>`)+`</g>`; }
   if(tp) for(const vid of tp.opts){ const v=g.vertices[vid], kn=tp.pd.type==="desertPick";
     if(kn) s+=`<circle class="pickring ${tp.trash?'loss':''} ${tp.mine?'':'idle'}" cx="${F(v.x)}" cy="${F(v.y)}" r="19"/>`;
-    if(tp.trash) s+=`<g transform="translate(${F(v.x+(kn?13:17))},${F(v.y-34)})" style="pointer-events:none"><g class="trashbadge ${tp.mine?'':'idle'}">${trashSVG()}</g></g>`; }
+    if(tp.trash) s+=`<g transform="translate(${F(v.x+(kn?13:19))},${F(v.y-(kn?34:37))})" style="pointer-events:none"><g class="trashbadge ${tp.mine?'':'idle'}">${trashSVG()}</g></g>`; }
   const shape=spotShape();
   for(const v of g.vertices){ const pk=isVertexPickable(v.id), built=pk&&(buildingOwner(v.id)||knightAt(v.id));
     if(!pk||buildingOwner(v.id)) continue;                        // a settlement or city is its own target, see above
@@ -2928,7 +2930,7 @@ function render(){
       if(!kind) continue;
       const ghost = kind==="city"?citySVG(col,"#fff"):kind==="settlement"?settlementSVG(col,"#fff"):knightSVG(col,1,false);
       s+=`<g class="qb" data-type="qbuy" data-kind="${kind}" data-id="${v.id}" transform="translate(${F(v.x)},${F(v.y)})">`+
-         `${kind==="knight"?'<circle class="qring" r="15"/>':buildGlow(kind,"on")}<g class="qg">${ghost}</g><circle class="qhit" r="${kind==="city"?19:13}"/></g>`; }
+         `${kind==="knight"?'<circle class="qring" r="15"/>':buildGlow(kind,"on")}<g class="qg">${ghost}</g><circle class="qhit" r="${kind==="city"?20:kind==="settlement"?15:13}"/></g>`; }
   }
   // your knights' click areas go above the hover-to-buy roads, so a click on a knight is always the knight
   for(const v of blds) if(isKnightClickable(v.id))
@@ -2944,7 +2946,7 @@ function render(){
     } else if(preview.shape==="knight"){ const v=g.vertices[preview.vid], col=G.players[preview.seat].color;
       px=v.x; py=v.y; by=v.y-38; ghost=knightSVG(col,1,false);
     } else { const v=g.vertices[preview.vid], col=G.players[preview.seat].color;
-      px=v.x; py=v.y; by=v.y-32; ghost=preview.shape==="city"?citySVG(col,"#fff"):settlementSVG(col,"#fff"); glow=buildGlow(preview.shape==="city"?"city":"settlement","on"); }
+      px=v.x; py=v.y; by=v.y-36; ghost=preview.shape==="city"?citySVG(col,"#fff"):settlementSVG(col,"#fff"); glow=buildGlow(preview.shape==="city"?"city":"settlement","on"); }
     if(bx==null) bx=px;
     if(glow) s+=`<g transform="translate(${F(px)},${F(py)})">${glow}</g>`;
     s+=`<g transform="translate(${F(px)},${F(py)})" opacity="${preview.shape==="road"||glow?0.85:0.65}" style="pointer-events:none">${ghost}</g>`;
@@ -3222,8 +3224,8 @@ function initialOf(name){ return (String(name||"?").trim()[0]||"?").toUpperCase(
 function pieceIcon(kind,col){
   let vb="-18 -16 36 28", g="";
   if(kind==="road") g=`<g transform="rotate(-25)"><rect x="-15" y="-1.4" width="30" height="7" rx="1.6" fill="${shade(col,-.4)}" stroke="${PIECE_STROKE}"/><rect x="-15" y="-4.4" width="30" height="7" rx="1.6" fill="${col}" stroke="${PIECE_STROKE}"/><rect x="-13" y="-3.2" width="26" height="1.5" rx=".7" fill="rgba(255,255,255,.35)"/></g>`;
-  else if(kind==="settlement"){ vb="-19 -20 38 32"; g=settlementSVG(col); }
-  else if(kind==="city"){ vb="-19 -18 38 30"; g=citySVG(col); }
+  else if(kind==="settlement"){ vb="-19 -20 38 32"; g=`<g transform="scale(1.3)">${settlementShape(col,PIECE_STROKE)}</g>`; }      // the button icons keep their size
+  else if(kind==="city"){ vb="-19 -18 38 30"; g=cityShape(col); }
   else if(kind==="dev"){ vb="-16 -15 32 28"; g=`<rect x="-6" y="-13" width="17" height="24" rx="2.5" fill="#1e3a8a" stroke="#0b1530" transform="rotate(10)"/>`+
     `<rect x="-10" y="-12" width="17" height="24" rx="2.5" fill="#fbf3dc" stroke="#8b7448"/><rect x="-8" y="-10" width="13" height="15" rx="1.5" fill="#7c3aed"/>`+
     `<path d="M-1.5,-6.5l1.4,3 3.2,.3-2.4,2.1.8,3.2-3-1.8-3,1.8.8-3.2-2.4-2.1 3.2-.3z" fill="#fde047"/>`; }
@@ -4685,7 +4687,7 @@ function paintMenuScene(){
   const towns=[[-187,108,1],[-94,54,0],[-140,243,0],[-47,351,1],[94,378,0],[187,243,1],[140,81,0],[234,135,0],[-234,216,0]].map(([x,y,c])=>({v:near(x,y),c}));
   const win=(r)=>r.map(([x,y,w,h])=>`<rect x="${x-1.5}" y="${y-1.5}" width="${w+3}" height="${h+3}" rx="2" fill="#ff9d2e" opacity=".45"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ffe3a0"/>`).join("");
   let s="";
-  for(const t of towns) s+=`<div class="mn-up" style="${pct(t.v.x,t.v.y+5)}"><svg style="--w:${t.c?5.4:4.4}" viewBox="-17 -23 34 34">${t.c?citySVG("#5a7fe0","#050d3a"):settlementShape("#6f92ec","#050d3a")}<g class="mn-win" style="animation-delay:-${F(rnd()*5)}s">${t.c?win([[-12.3,-7,3.2,4.2],[-12.3,1,3.2,4.2],[-2.3,3.2,3.6,5.8]]):win([[-6.4,2.2,3.6,5.6]])}</g></svg></div>`;
+  for(const t of towns) s+=`<div class="mn-up" style="${pct(t.v.x,t.v.y+5)}"><svg style="--w:${t.c?5.4:4.4}" viewBox="-17 -23 34 34">${t.c?cityShape("#5a7fe0","#050d3a"):settlementShape("#6f92ec","#050d3a")}<g class="mn-win" style="animation-delay:-${F(rnd()*5)}s">${t.c?win([[-12.3,-7,3.2,4.2],[-12.3,1,3.2,4.2],[-2.3,3.2,3.6,5.8]]):win([[-6.4,2.2,3.6,5.6]])}</g></svg></div>`;
   for(const [x,y,f] of [[-272,40,1],[270,300,-1],[262,20,-1]]) s+=`<div class="mn-up mn-ship" style="${pct(x,y)}"><svg style="--w:8;animation-delay:-${F(rnd()*6)}s" viewBox="-24 -40 48 48"><g transform="scale(${f},1)" stroke="#040b34" stroke-width="1" stroke-linejoin="round">
     <path d="M0,0V-37" stroke-width="2"/><path d="M-13,-31Q0,-35 13,-31Q17,-18 13,-6Q0,-10 -13,-6Q-17,-18 -13,-31Z" fill="#a9c4ff"/><path d="M-4.5,-33V-8.3Q0,-9.4 4.5,-8.3V-33Q0,-34 -4.5,-33Z" fill="#4c74dc" stroke="none"/>
     <path d="M-21,-4Q-12,0 0,0Q12,0 22,-8Q20,8 9,8H-10Q-19,8 -21,-4Z" fill="#17318f"/></g><g class="mn-win"><circle cx="${f*18}" cy="-11" r="5" fill="#ff9d2e" opacity=".4"/><circle cx="${f*18}" cy="-11" r="2" fill="#ffe3a0"/></g></svg></div>`;

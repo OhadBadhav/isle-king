@@ -253,6 +253,7 @@
   .pchip.active :is(.pname,.vp){color:#2a1d0a;} .pchip.active .stats{color:#5b4a2c;} .pchip.active .av{border:1px solid rgba(43,28,12,.45);}
   .pchip.active .stats .st.hot{color:#b3261e;} .pchip.active .stats .st.gold{background:#24324a; border-radius:5px; padding:0 5px;} .pchip.active .vp .hid{color:#14693a;} .pchip.active .pimp{background:#24324a;}
   .pchip.active .av{animation:avPulse 2s ease-in-out infinite;}
+  .pchip .av.call{outline:2px solid var(--gold); outline-offset:1px;}      /* 🔨 instead of the initial: builds when this turn ends */
   @keyframes avPulse{0%,100%{box-shadow:0 0 0 0 rgba(232,192,99,0);} 50%{box-shadow:0 0 0 4px rgba(232,192,99,.35);}}
 
   .main{display:flex; flex:1; min-height:0;}
@@ -591,6 +592,9 @@
   .action-dock button:disabled{opacity:.28; filter:grayscale(.9);}
   #rollBtn:not(:disabled){animation:rollNudge 2s ease-in-out infinite;}
   @keyframes rollNudge{0%,100%{box-shadow:0 1px 0 rgba(255,255,255,.45) inset, 0 3px 8px rgba(0,0,0,.4);}50%{box-shadow:0 1px 0 rgba(255,255,255,.45) inset, 0 0 18px 3px rgba(232,192,99,.55);}}
+  #callBtn[aria-pressed="true"]{border-color:var(--gold); color:var(--gold);}
+  #callBtn.mini{min-width:0; padding:0 14px; font-size:18px;} .action-dock:has(.mini){grid-template-columns:1fr auto; gap:8px;}      /* several people at one screen: next to End Turn */
+  .devpop .dp-acts button[aria-pressed="true"]{border-color:var(--gold);} .devpop .dp-acts button .nm{color:var(--text); font-size:13px; font-weight:700; gap:7px;}
   #endTurn.ready:not(:disabled){animation:endNudge 2.4s ease-in-out infinite;}
   @keyframes endNudge{0%,100%{box-shadow:0 3px 8px rgba(0,0,0,.4);}50%{box-shadow:0 0 16px 2px rgba(63,210,127,.45);}}
 
@@ -875,7 +879,7 @@
     .hint{grid-area:1/1/2/-1; justify-self:end; max-width:calc(54% - 66px); min-height:0; margin:0 62px 0 0; font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
     #sideMore{display:block; grid-area:1/3; justify-self:end; height:24px; padding:0 8px; font-size:12px; color:var(--parch); background:rgba(255,255,255,.06);} #sideMore::after{content:" ▴";} .side.open #sideMore::after{content:" ▾";}
     .dice{grid-area:2/1; margin:0;} body.ck #barbCard{grid-area:2/2; padding:0; border:none;} .voyage svg{max-height:44px;}
-    .action-dock{grid-area:2/2/3/4; padding:0;} body.ck .action-dock{grid-area:2/3;} .action-dock button{min-width:104px; min-height:42px; padding:0 12px;}
+    .action-dock{grid-area:2/2/3/4; padding:0;} body.ck .action-dock{grid-area:2/3;} .action-dock button{min-width:104px; min-height:42px; padding:0 12px;} .action-dock:has(.mini){gap:5px;} .action-dock:has(.mini) button{min-width:88px;} #callBtn.mini{padding:0 10px;} #callBtn:not(.mini){width:118px; font-size:13px; line-height:1.15;}
     .side .scroll > .log-card{display:none; padding:0; border:none;}
     .side.open{z-index:9;} .side.open :is(.log-card,#bankCard){display:flex; position:absolute; left:0; right:0; background:#131e2e;}
     .side.open .log-card{bottom:calc(100% + 38px); height:min(46vh,340px); padding:8px 12px 0; border-top:1px solid var(--line2); box-shadow:0 -14px 30px rgba(0,0,0,.5);}
@@ -890,7 +894,7 @@
     :root{--tray:80px;}
     header{display:flex; gap:4px; padding:3px 8px;} header h1{display:none;} .players-bar{flex:1; min-width:0; gap:4px;} header .icon-btn{width:32px; height:32px; min-height:0;} .goal-box{font-size:12px;}
     .players-bar .pchip{row-gap:1px; padding:2px 7px 1px 4px;} .players-bar .pchip .pbacks{grid-area:1/2;} .players-bar .pchip .stats{display:flex; gap:7px;} .pchip .pimp{height:20px;} .pchip .pimp i{height:2.5px;}
-    .players-bar.many{gap:1px;} .players-bar.many .pchip{column-gap:3px; padding-inline:3px;} .players-bar.many .pchip .stats{gap:5px; font-size:10.5px;} .many .pchip .pbacks{gap:1px;} .many .pchip .pbacks i{width:5px; height:10px;}
+    .players-bar.many{gap:1px;} .players-bar.many .pchip{column-gap:3px; padding-inline:3px;} .players-bar.many .pchip .stats{gap:5px; font-size:10.5px;} .players-bar.many .pchip.ck .stats{gap:3px; font-size:10px;} .players-bar.many .pchip.ck .st{gap:1px;} .players-bar.many .pchip.ck .stats .st.gold{padding-inline:2px;} .many .pchip .pbacks{gap:1px;} .many .pchip .pbacks i{width:5px; height:10px;}
     .build-mini{left:4px; max-height:calc(100% - 8px);} .build-mini .btn-grid{grid-template-columns:calc(var(--tray) - 14px); gap:1px;} .bt{flex-direction:row; gap:3px;} .bt .bi{width:24px; height:20px;}
     .move-cap.log{top:8px;}
     .side{width:200px;} .side .scroll{padding:0 10px; overflow:hidden;} .side .scroll > .card{padding:6px 0;} .turn-banner{font-size:15px; gap:7px;} .turn-banner .pswatch{width:13px; height:13px;} .dice{margin-top:6px;} .hint{margin-top:3px; font-size:12px; line-height:16px; min-height:16px;}
@@ -953,6 +957,7 @@
       <div class="action-dock">
         <button class="primary" id="rollBtn" data-tip="Key: R">🎲 Roll</button>
         <button class="green" id="endTurn" data-tip="Key: E">End Turn</button>
+        <button id="callBtn" style="display:none"></button>
         <button class="primary" id="resultsBtn" style="display:none">🏆 Results</button>
       </div>
       <button id="sideMore" aria-expanded="false">Log</button>
@@ -1174,7 +1179,7 @@ function newGame(roster,opts={}){
   G={ players, bank:Object.fromEntries(RES.map(r=>[r,BOARD.kind.bank])), deck:ck?[]:makeDeck(),
     robberHex:BOARD.geo.hexes.findIndex(h=>h.res==="desert"),
     phase:"setup", setupOrder:order, setupStep:"settlement", lastSetVert:null,
-    current:order[0], special:null, hasRolled:false, dice:[null,null], devPlayed:false,
+    current:order[0], special:null, calls:[], hasRolled:false, dice:[null,null], devPlayed:false,
     longestRoad:null, longestRoadLen:0, largestArmy:null, winner:null, tradeOffer:null, log:[], stats:newStats(n), timer:opts.timer||0, clock:null, goal:opts.goal||null };
   if(ck) ckInitGame();
   logMsg(ck?"Cities & Knights — place your first settlement & road.":"Setup — place your first settlement & road.",true);
@@ -1218,7 +1223,7 @@ function serialize(){
       dev:{...p.dev},newDev:{...p.newDev},playedKnights:p.playedKnights,bot:p.bot,sub:p.sub,
       roads:[...p.roads],settlements:[...p.settlements],cities:[...p.cities]};
       if(G.ck) o.ck=ckSerPlayer(p); return o; }),
-    bank:{...G.bank}, deck:deckCount(), robberHex:G.robberHex, phase:G.phase, current:G.current, special:G.special?{...G.special}:null,
+    bank:{...G.bank}, deck:deckCount(), robberHex:G.robberHex, phase:G.phase, current:G.current, special:G.special?{...G.special}:null, calls:[...G.calls],
     pending:G.pending?JSON.parse(JSON.stringify(G.pending)):null, dice:G.dice, devPlayed:G.devPlayed, longestRoad:G.longestRoad,
     longestRoadLen:G.longestRoadLen, largestArmy:G.largestArmy, winner:G.winner,
     log:G.log.slice(-LOG_MAX), setupOrder:G.setupOrder, setupStep:G.setupStep,
@@ -1234,7 +1239,7 @@ function applyState(s){
         dev:{...p.dev},newDev:{...p.newDev},playedKnights:p.playedKnights,bot:p.bot,sub:p.sub,
         roads:new Set(p.roads),settlements:new Set(p.settlements),cities:new Set(p.cities)};
         if(p.ck) ckApplyPlayer(o,p.ck); return o; }),
-    bank:s.bank, deck:s.deck, robberHex:s.robberHex, phase:s.phase, current:s.current, special:s.special||null,
+    bank:s.bank, deck:s.deck, robberHex:s.robberHex, phase:s.phase, current:s.current, special:s.special||null, calls:s.calls||[],
     pending:s.pending, dice:s.dice, devPlayed:s.devPlayed, longestRoad:s.longestRoad,
     longestRoadLen:s.longestRoadLen, largestArmy:s.largestArmy, winner:s.winner,
     log:s.log, setupOrder:s.setupOrder, setupStep:s.setupStep, lastSetVert:s.lastSetVert,
@@ -1621,6 +1626,11 @@ function makeMove(seat, a){
     case "trade-cancel":{
       if(!G.tradeOffer||G.tradeOffer.from!==seat) return false; G.tradeOffer=null; return true; }
 
+    // ---- build when somebody else's turn ends (on: false takes it back) ----
+    case "call-build":
+      if(!P||P.bot||!canCall(seat)||!!a.on===G.calls.includes(seat)) return false;
+      G.calls=a.on?[...G.calls,seat]:G.calls.filter(s=>s!==seat); return true;
+
     // ---- end turn ----
     case "end-turn":{
       if(!playReady()) return false;
@@ -1633,23 +1643,29 @@ function makeMove(seat, a){
 }
 
 // ---- the next player, and with 5 or 6 players the special build phase before that ----
-// After every turn the others, one after another, may build with the cards they hold. They can't trade, play cards or use their knights.
+// Whoever wants to build when somebody else's turn ends has to call it during that turn. Then the callers build one after another, clockwise, with
+// the cards they hold. They can't trade, play cards or use their knights. Bots make up their mind when the turn ends.
+// G.calls: the seats that called it. A call is for this turn only.
 // G.special: null, or {from: the player whose turn has just ended}; G.current is then the player who may build. It still belongs to that turn:
 // a knight activated or a card bought here can be used on the player's own next turn.
-const SPECIAL_MOVES=new Set(["build-road","build-settlement","build-city","buy-dev","build-knight","activate-knight","promote-knight","build-wall","improve","timed-pick","end-turn"]);
+const SPECIAL_MOVES=new Set(["call-build","build-road","build-settlement","build-city","buy-dev","build-knight","activate-knight","promote-knight","build-wall","improve","timed-pick","end-turn"]);
 const canTrainKnight=s=>{ const P=G.players[s]; return G.ck&&(canAfford(P,CK_COST.activate)&&Object.values(P.knights).some(k=>!k.active)||canAfford(P,CK_COST.promote)&&Object.keys(P.knights).some(v=>!knightPromoteBlock(s,+v))); };
 const canBuildNow=s=>canPlaceNow(s)||canTrainKnight(s);
 function canPlaceNow(s){ const P=G.players[s];
   if(canAfford(P,COST.road)&&hasAnyRoadSpot(s)||canAfford(P,COST.settlement)&&hasPiece(P,"settlement")&&hasAnySettlementSpot(s)||canAfford(P,COST.city)&&hasPiece(P,"city")&&P.settlements.size>0) return true;
   if(!G.ck) return canAfford(P,COST.dev)&&deckCount()>0;
   return canAfford(P,CK_COST.wall)&&[...P.cities].some(v=>canBuildWall(s,v))||canAfford(P,CK_COST.knight)&&knightCount(P,1)<CK_KNIGHT_LIMIT&&anyKnightSpot(s)||TRACKS.some(t=>!ckImproveBlock(s,t)); }
+// while the callers build, somebody whose place in the round is still to come can join in
+function canCall(s){ const n=G.players.length, place=x=>(x-G.special.from+n)%n;
+  return s!=null&&isBig(n)&&G.phase==="play"&&G.winner==null&&s!==G.current&&(!G.special||place(s)>place(G.current)); }
 function passTurn(seat){
   const n=G.players.length, from=G.special?G.special.from:seat;
   G.tradeOffer=null; G.dice=[null,null]; if(G.ck) G.event=null;
-  // only players who can build something are asked, and only bots that want to
-  if(isBig(n)) for(let s=(seat+1)%n;s!==from;s=(s+1)%n){ G.special={from}; G.current=s;
-    if(canBuildNow(s)&&!(isBot(s)&&botsReady()&&Bot.decide(s)[0].kind==="end-turn")) return; }
-  G.special=null; G.current=(from+1)%n; G.hasRolled=false; G.devPlayed=false; G.stats.turns++;
+  if(isBig(n)) for(let s=(seat+1)%n;s!==from;s=(s+1)%n){ if(!isBot(s)&&!G.calls.includes(s)) continue;
+    G.special={from}; G.current=s; G.calls=G.calls.filter(x=>x!==s);
+    if(!canBuildNow(s)){ if(!isBot(s)) logMsg(`[[p:${s}]] wanted to build, but can't build anything now.`); }
+    else if(!(isBot(s)&&botsReady()&&Bot.decide(s)[0].kind==="end-turn")) return; }
+  G.special=null; G.calls=[]; G.current=(from+1)%n; G.hasRolled=false; G.devPlayed=false; G.stats.turns++;
   if(G.ck){ G.turnNo++; settlePending(); }
   checkAwardsAndWin();      // points can come in while others play: whoever has enough wins as their turn begins
 }
@@ -3268,7 +3284,7 @@ const TIP_FN={
     const tags=[Net.online&&p.idx===mySeat?"you":"",p.bot?"bot":"",seatAway(p.idx)?"away":""].filter(Boolean).join(", ");
     const row=(ic,l,v,cls="")=>`<tr class="${cls}"><td><span class="ti">${ic}</span>${l}</td><td>${v}</td></tr>`;      // the same icons as in the bar above, each with its name
     const parts=vpParts(p).filter(x=>own||!/Victory cards/.test(x[0])).map(([l,,v])=>row(l.split(" ")[0],l.replace(/^\S+ /,""),"+"+v,"sub")).join("");      // other people's Victory Point cards stay secret
-    return `<b>${p.name}${tags?`<small>${tags}</small>`:""}</b><table>`+
+    return `<b>${p.name}${tags?`<small>${tags}</small>`:""}</b>${G.calls.includes(p.idx)?"<div>🔨 Builds when this turn ends</div>":""}<table>`+
       `<tr class="tot"><td>Points</td><td>${own?totalVP(p):visibleVP(p)} of ${winVP()}</td></tr>${parts}<tr class="gap"><td colspan="2"></td></tr>`+
       row(ico("cards"),"Cards in hand",`${n}${n>lim?`, over ${lim}`:""}`)+row(ico("road"),"Road length",longestRoadLength(p.idx))+
       (G.ck?row(ico("sword"),"Active knights",kn(true))+row(ico("sword","asleep"),"Inactive knights",kn(false))+
@@ -3337,8 +3353,9 @@ function playerChipHTML(p){
   if(G.ck){ const all=knightStrength(p,false); if(all) s+=st(ico("sword"),`${knightStrength(p)}/${all}`,leadsKnights(p)?"gold":""); }      // strength (not number) of the active knights / of all knights; yellow = strongest active
   if(!G.ck&&p.playedKnights>0) s+=st(ico("sword"),p.playedKnights,p.idx===G.largestArmy?"gold":"");      // knights played, yellow = largest army
   const metro=t=>G.metro[t]&&G.metro[t].owner===p.idx, imp=G.ck?`<span class="pimp">${TRACKS.map(t=>`<span class="c ${metro(t)?'m':''}" style="--c:${TRACK_INFO[t].color}">${[1,2,3,4,5].map(i=>`<i class="${i<=p.imp[t]?'on':''}"></i>`).join("")}</span>`).join("")}</span>`:"";
+  const called=G.calls.includes(p.idx);
   return `<div class="pchip ${active?'active':''} ${me?'me':''} ${away?'away':''} ${G.ck?'ck':''}" style="--pc:${p.color};--pcText:${onColor(p.color)}" data-tipf="player" data-seat="${p.idx}">`+
-    `<span class="av">${G.winner===p.idx?'👑':initialOf(p.name)}</span>`+
+    `<span class="av ${called?'call':''}">${G.winner===p.idx?'👑':called?'🔨':initialOf(p.name)}</span>`+
     `<div class="pmain"><div class="pnrow"><span class="pname">${p.name}${away?'<span class="you off">AWAY</span>':''}</span>${G.ck&&(p.prog.length||p.progVP)?progBacksHTML(p,true):""}</div><div class="stats">${s}</div></div>`+imp+
     `<span class="vp">${vp}${hid?`<i class="hid">+${hid}</i>`:''}</span></div>`;
 }
@@ -3510,6 +3527,19 @@ function renderImproveBtn(){
   b.dataset.tip=`City improvements|${tip.join("|")}`;
   b.classList.toggle("can",can);
 }
+// Who can call it here now. Usually that is one person, for whom the button is a switch. With several people at this screen it opens a list of their names
+const CALL_TIP="Only with the cards you hold: no trades, no playing cards";
+const callShared=()=>!Net.online&&G.players.filter(p=>!p.bot).length>1;
+const callSeats=()=>(Net.online?[mySeat]:G.players.filter(p=>!p.bot).map(p=>p.idx)).filter(canCall);
+const callBuild=s=>requestAction(s,{kind:"call-build",on:!G.calls.includes(s)});
+function showCallPop(){ if(devPopKind==="call") return closeDevPop(); closeDevPop(); devPopKind="call"; callPopAt=G.current; document.getElementById("devPop").classList.add("show"); paintCallPop(); }
+function paintCallPop(){
+  if(devPopKind!=="call") return; const el=document.getElementById("devPop"), seats=callSeats(); if(!seats.length||!callShared()||G.current!==callPopAt) return closeDevPop();      // somebody else's turn by now: "this turn" would mean another one
+  el.innerHTML=`<div class="dp-title">Build after this turn</div><div class="dp-acts">${seats.map(s=>{ const p=G.players[s], on=G.calls.includes(s);
+    return `<button data-call="${s}" aria-pressed="${on}"><span class="nm"><span class="pswatch" style="background:${p.color}"></span>${p.name}</span><b>${on?"✓":""}</b></button>`; }).join("")}</div>`;
+  placePop(el,document.getElementById("callBtn"));
+  el.querySelectorAll("[data-call]").forEach(b=>b.onclick=ev=>{ ev.stopPropagation(); callBuild(+b.dataset.call); }); }      // stays open: the next person may want it too
+let dockCall=false, callPopAt=null;
 function updateButtons(){
   const P=G.players[G.current], myTurn=controlsSeat(G.current);
   const play=G.phase==="play"&&G.winner==null, rolled=G.hasRolled, idle=!G.pending&&!uiMode;
@@ -3525,7 +3555,13 @@ function updateButtons(){
   const over=G.winner!=null;
   const roll=play&&myTurn&&!rolled;
   if(myTurn&&rolled&&document.getElementById("rollBtn").style.display==="") dockAt=Date.now();      // the dice may have rolled by themselves just as the player clicked
-  document.getElementById("rollBtn").style.display=!over&&roll?"":"none"; document.getElementById("endTurn").style.display=over||roll?"none":"";
+  // 5 or 6 players: "Build after this turn" stands in the place of End Turn while somebody else plays, or next to it as a small 🔨
+  const who=callSeats(), shared=callShared(), called=who.some(s=>G.calls.includes(s)), calling=who.length>0&&!myTurn, call=document.getElementById("callBtn");
+  if(calling!==dockCall){ dockCall=calling; dockAt=Date.now(); }      // the buttons swap just as the player clicks: don't press the new one
+  call.style.display=who.length?"":"none"; call.classList.toggle("mini",who.length>0&&myTurn); call.textContent=calling?`${called&&!shared?"✓":"🔨"} Build after this turn`:"🔨";
+  call.setAttribute("aria-label","Build after this turn"); call.setAttribute("aria-pressed",called);
+  call.dataset.tip=called&&!shared?"You will build when this turn ends|Click again to cancel":`Build when this turn ends|${CALL_TIP}|Key: B`; paintCallPop();
+  document.getElementById("rollBtn").style.display=!over&&roll?"":"none"; document.getElementById("endTurn").style.display=over||roll||calling?"none":"";
   document.getElementById("resultsBtn").style.display=over?"":"none";
   if(G.ck){
     set("buildWall", play&&myTurn&&rolled&&idle&&canAfford(P,CK_COST.wall)&&[...P.cities].some(v=>canBuildWall(G.current,v)) || uiMode==="wall");
@@ -3577,6 +3613,7 @@ let dockAt=0;
 const dockClick=kind=>ev=>{ const now=Date.now(); if(ev&&ev.detail&&now-dockAt<600) return; dockAt=now; preview=null; requestAction(G.current,{kind}); };
 document.getElementById("rollBtn").onclick=dockClick("roll");
 document.getElementById("endTurn").onclick=dockClick("end-turn");
+document.getElementById("callBtn").onclick=ev=>{ if(ev&&ev.detail&&Date.now()-dockAt<600) return; if(callShared()) showCallPop(); else callSeats().forEach(callBuild); };
 document.getElementById("resultsBtn").onclick=()=>showResults();
 document.getElementById("tradeBtn").onclick=()=>TR?closeTrade():showTradePanel();   // opens on the tab used last
 // clicking a resource card in your hand opens the trade panel with that resource to give
@@ -3627,7 +3664,7 @@ function showDevPlayPrompt(k,cardEl){
   el.style.setProperty("--ax",(r.left+r.width/2-left)+"px");
   const ok=el.querySelector("#dpOk"); if(ok&&!why) ok.onclick=()=>{ closeDevPop(); onPlayDev(k); };
 }
-document.addEventListener("click",ev=>{ if(devPopKind&&!ev.target.closest("#devPop,.rcard[data-dev],.rcard[data-prog],[data-type=knight]")) closeDevPop(); });
+document.addEventListener("click",ev=>{ if(devPopKind&&!ev.target.closest("#devPop,#callBtn,.rcard[data-dev],.rcard[data-prog],[data-type=knight]")) closeDevPop(); });
 
 // ============================================================
 //  CITIES & KNIGHTS — UI
@@ -4756,7 +4793,7 @@ function modePickHTML(players){ return `<div class="trade-lbl">Game mode</div><d
 function bindModePick(after){ lobbyCard.querySelectorAll("[data-mode-pick]").forEach(b=>b.onclick=()=>{ lobbyMode=b.dataset.modePick;
   try{ localStorage.setItem("catanMode",lobbyMode); }catch(e){} after(); }); }
 // what changes with 5 or 6 players, in one line under the player count
-const bigNote=players=>isBig(players)?`<p class="big-note">Bigger island. After every turn, all the others may build before the next roll.</p>`:"";
+const bigNote=(players,shared)=>isBig(players)?`<p class="big-note">Bigger island. To build at the end of someone else's turn, press ${shared?"🔨":"“Build after this turn”"} while they play.</p>`:"";
 const lobbyCard=document.getElementById("lobbyCard");
 function renderLobby(extra){
   const urlRoom=new URLSearchParams(location.search).get("room");
@@ -4867,7 +4904,7 @@ function renderLobby(extra){
       for(let i=0;i<count;i++) names+=`<div class="res-line"><span class="pswatch" style="background:${PLAYER_COLORS[i]};width:18px;height:18px"></span><input id="nm${i}" value="${nameOf(i)}" ${seatBot(i)?'disabled':''} style="flex:1" maxlength="16"><button data-bot="${i}" class="${seatBot(i)?'primary':''}" data-tip="Who plays this seat">${seatBot(i)?'🤖 Bot':'🙂 Person'}</button></div>`;
       return `<h1><span>Play vs Bots</span></h1><p class="sub"></p>
         ${modePickHTML(count)}<div class="setup"><div>${goalPickHTML(count)}</div>
-        <div><div class="trade-lbl">Players</div><div class="count-pick">${[2,3,4,5,6].map(n=>`<button class="${n===count?'primary':''}" aria-pressed="${n===count}" data-n="${n}">${n}</button>`).join("")}</div></div></div>${bigNote(count)}
+        <div><div class="trade-lbl">Players</div><div class="count-pick">${[2,3,4,5,6].map(n=>`<button class="${n===count?'primary':''}" aria-pressed="${n===count}" data-n="${n}">${n}</button>`).join("")}</div></div></div>${bigNote(count,localBots.slice(0,count).filter(b=>!b).length>1)}
         <div class="res-picker">${names}</div>
         <div class="row"><button id="back">Back</button><button class="green act" id="go" style="flex:1">⚑ Start game</button></div>`; }
     lobbyCard.innerHTML=body();
@@ -5017,6 +5054,9 @@ const Sound=(()=>{
     robber(){ resume(); if(clip("robber",{gain:0.9,wet:0.3})) return; tone(140,0.4,{type:"sine",gain:0.22,glideTo:90}); },
     barbarian(when=0){ resume(); if(clips.barbarian) duck(1.5,when); if(clip("barbarian",{gain:1,when,vary:0,wet:0.3,big:true})) return;
       tone(140,0.4,{type:"sine",gain:0.22,glideTo:90,when}); tone(300,0.16,{type:"sawtooth",gain:0.16,glideTo:150,when}); },
+    // the barbarians take a city: the wall cracks and comes down under a falling horn. Full for the player who lost it, softer for the others
+    loseCity(when=0,mine=true){ resume(); if(clips.losecity&&mine) duck(1.2,when); if(clip("losecity",{gain:mine?1:0.55,when,vary:0,wet:0.3,big:mine})) return;
+      [220,175,147].forEach((f,i)=>tone(f,i===2?0.6:0.24,{type:"sawtooth",gain:mine?0.16:0.09,when:when+i*0.24})); noise(0.3,{gain:mine?0.3:0.16,freq:300,when}); },
     trade(){ resume(); tradeAt=Date.now(); tone(960,0.1,{type:"triangle",gain:0.2}); tone(1280,0.125,{type:"triangle",gain:0.2,when:0.085}); },
     gain(when=0){ resume(); if(Date.now()-tradeAt<400) when+=0.18;   // let the trade sound speak first
       if(clip("gain",{gain:0.75,when})) return; tone(880,0.08,{type:"triangle",gain:0.1,when}); tone(1175,0.13,{type:"triangle",gain:0.1,when:when+0.06}); },
@@ -5026,7 +5066,7 @@ const Sound=(()=>{
     win(){ resume(); if(clips.win) duck(1.6); if(clip("win",{gain:1,vary:0,wet:0.3,big:true})) return; [523,659,784,1046,784,1046,1318].forEach((f,i)=>tone(f,0.32,{type:"triangle",gain:0.22,when:i*0.13})); }
   };
 })();
-let prevSnap=null, attackSoundAt=0;
+let prevSnap=null, attackSoundAt=0, lossSoundAt=0;
 // seconds until the barbarian attack sound is over (0 if none), so the "choose a city" alert can follow it
 function attackSoundLeft(){ const LEN=2.4; if(G.ck&&prevSnap&&G.attacks>prevSnap.attacks) return LEN;   // attack just happened, sound about to start
   return Math.max(0,LEN-(Date.now()-attackSoundAt)/1000); }
@@ -5050,7 +5090,7 @@ function snap(){ return {
   winner:G.winner, deck:deckCount(), road:G.longestRoad, army:G.largestArmy,
   rs:G.players.reduce((s,p)=>s+p.roads.size,0),
   ss:G.players.reduce((s,p)=>s+p.settlements.size,0),
-  cs:G.players.reduce((s,p)=>s+p.cities.size,0),
+  cs:G.players.reduce((s,p)=>s+p.cities.size,0), cities:G.players.map(p=>p.cities.size),
   knights:G.players.map(p=>p.playedKnights).join(","),
   attacks:G.ck?G.attacks:0, barb:G.ck?G.barb:0,
   kn:G.ck?G.players.reduce((s,p)=>s+Object.keys(p.knights).length,0):0,
@@ -5064,10 +5104,11 @@ function soundCheck(){
   if(fresh) Sound.start();
   if(cur.phase!=="over"&&controlsSeat(cur.current)&&(prevSnap?next:Net.online&&cur.phase==="setup")) Sound.turn(fresh?1.5:0);      // also in setup; after the opening sound
   if(prevSnap){
-    if(cur.toss&&!prevSnap.toss) Sound.discard(Math.max(cur.dice!==prevSnap.dice?DICE_LAND_S+0.2:0,G.ck?attackSoundLeft():0));      // once the dice have landed
+    const lost=G.ck&&cur.winner==null?cur.cities.flatMap((n,i)=>n<prevSnap.cities[i]?[i]:[]):[];      // whose city the barbarians have just taken
+    if(cur.toss&&!prevSnap.toss) Sound.discard(Math.max(cur.dice!==prevSnap.dice?DICE_LAND_S+0.2:0,G.ck?attackSoundLeft():0)+(lost.length?1.4:0));      // once the dice have landed, and after a lost city
     if(cur.dice!==prevSnap.dice && /\d/.test(cur.dice)){ Sound.roll(); }
     if(cur.cs>prevSnap.cs){ const drop=dropAir.size>0; Sound.city(drop?DROP_FALL/1000:0,drop); }      // as it hits the ground
-    else if(cur.cs<prevSnap.cs){ if(cur.attacks===prevSnap.attacks) Sound.robber(); }   // pillaged city (it becomes a settlement); the attack itself has its own sound
+    else if(cur.cs<prevSnap.cs){}      // a lost city (it becomes a settlement) is heard after the attack, below
     else if(cur.ss>prevSnap.ss){ Sound.settle(dropAir.size?DROP_FALL/1000:0); }      // as it hits the ground
     else if(cur.rs>prevSnap.rs){ Sound.road(); }
     if(cur.robber!==prevSnap.robber){ Sound.robber(); }
@@ -5081,6 +5122,8 @@ function soundCheck(){
       if(cur.army!=null&&cur.army!==prevSnap.army) Sound.army(road?1.4:0.35); }
     if(cur.attacks>prevSnap.attacks){ attackSoundAt=Date.now(); Sound.barbarian(cur.dice!==prevSnap.dice?DICE_LAND_S+0.25:0);   // once the dice have landed
       showTurnToast(`⚔️ <span style="color:#fca5a5">The barbarians attack!</span>`); }
+    if(lost.length){ const mine=lost.some(controlsSeat), now=Date.now();      // after the attack sound; two players who choose one after the other don't sound on top of each other
+      lossSoundAt=Math.max(now+attackSoundLeft()*1000,lossSoundAt>now-900?lossSoundAt+900:0); Sound.loseCity((lossSoundAt-now)/1000,mine); }
     if(cur.deck<prevSnap.deck){ Sound.dev(); }
     if(next && cur.phase==="play" && cur.winner==null){
       const p=G.players[cur.current], mine=Net.online&&cur.current===mySeat;
@@ -5158,6 +5201,7 @@ document.addEventListener("keydown",e=>{
   const k=e.key.toLowerCase();
   if(k==="r"){ const b=document.getElementById("rollBtn"); if(!b.disabled) b.click(); }
   else if(k==="e"){ const b=document.getElementById("endTurn"); if(!b.disabled) b.click(); }
+  else if(k==="b"){ const b=document.getElementById("callBtn"); if(b.style.display==="") b.click(); }
   else if(k==="0"){ resetZoom(); }
   else if(e.key==="Escape"){
     if(devPopKind) closeDevPop();

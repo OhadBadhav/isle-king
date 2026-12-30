@@ -3,7 +3,7 @@
    The browser runs this file next to the page (only on https addresses and on localhost).
    - With a connection nothing changes: every file still comes from the server, so a changed file shows at once
    - After each start the page asks for a fresh copy of all the files below. A copy is used only when it is complete
-   - No answer from the server, or an error page instead of the game (a closed tunnel): the copy is used
+   - No answer from the server, or some other page instead of the game (a closed tunnel, a server that is waking up): the copy is used
    A new file the game needs has to be added here, and to PUBLIC in server.js.
    ============================================================ */
 const PAGE = "./";
@@ -13,6 +13,8 @@ const COPY = "isle-king-", DONE = "complete";      // a copy is a cache named af
 const WAIT = 4000;                                 // how long the server gets to answer when there is a copy
 
 const at = file => new URL(file, self.location.href).href;
+// Is this really the file? A server that is waking up can answer everything with a page of its own
+const real = async (file, r) => r.ok && (file === PAGE ? (await r.clone().text()).includes("<title>Isle King") : !/text\/html/i.test(r.headers.get("content-type") || ""));
 const fromCopy = new Set();                        // pages that were opened from the copy: they get the rest from it too, so versions don't mix
 
 self.addEventListener("install", () => self.skipWaiting());
@@ -24,7 +26,7 @@ const refresh = () => busy || (busy = makeCopy().finally(() => busy = null));
 async function load(file, needed) {
   const r = await fetch(at(file), { cache: "no-cache", headers: { Accept: "image/webp,*/*" } });      // webp: the small pictures
   if (r.status === 404 && !needed) return null;
-  if (!r.ok) throw new Error(file + ": " + r.status);
+  if (!await real(file, r)) throw new Error(file + ": not the game's file, " + r.status);
   const hash = await crypto.subtle.digest("SHA-256", await r.clone().arrayBuffer());
   return { file, r, mark: file + [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, "0")).join("") };
 }
@@ -59,8 +61,9 @@ async function answer(e, file, page) {
   const c = await findCopy().catch(() => null), kept = c && await c.match(at(file), { ignoreVary: true });
   if (!kept) return fetch(e.request);
   if (!page && fromCopy.has(e.clientId)) return kept;
-  const r = await Promise.race([fetch(e.request).catch(() => null), new Promise(done => setTimeout(done, WAIT, null))]);
-  if (r && r.ok) return r;
+  const fresh = fetch(e.request).then(async r => await real(file, r) ? r : null).catch(() => null);
+  const r = await Promise.race([fresh, new Promise(done => setTimeout(done, WAIT, null))]);
+  if (r) return r;
   if (page) fromCopy.add(e.resultingClientId);
   return kept;
 }

@@ -1,0 +1,16 @@
+# Only the game itself goes to GitHub. Backups, tests, sound packs and tools stay on this PC.
+/*
+!/.gitignore
+!/.nojekyll
+!/render.yaml
+!/index.html
+!/bot.js
+!/sounds.js
+!/sw.js
+!/app.webmanifest
+!/server.js
+!/icons/
+!/textures/
+/textures/*
+!/textures/*.png
+!/textures/small/

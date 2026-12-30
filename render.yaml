@@ -1,0 +1,10 @@
+# The free online server on render.com. It runs server.js from this repository.
+services:
+  - type: web
+    name: isle-king
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: echo "nothing to build"
+    startCommand: node server.js
+    healthCheckPath: /app.webmanifest

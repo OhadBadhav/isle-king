@@ -450,7 +450,7 @@
   .rcard .art .tagc{position:absolute; left:3px; top:2px; font-size:12px; filter:drop-shadow(0 1px 2px rgba(0,0,0,.6));}
   /* progress cards: track-coloured frame, big emblem, two-line title */
   .rcard.prog{background:linear-gradient(170deg,#fbf3dc,#e6d3a3);}
-  .rcard.prog .art{display:flex; align-items:center; justify-content:center;}
+  .rcard.prog{display:flex; flex-direction:column;} .rcard.prog .art{flex:1 1 0; min-height:0; display:flex; align-items:center; justify-content:center;}      /* the picture takes the room the name leaves */
   .rcard.prog .art::before{content:""; position:absolute; inset:3px; border:1px solid rgba(255,255,255,.35); border-radius:4px; pointer-events:none;}
   .rcard.prog .art .pg-ic{font-size:24px; filter:drop-shadow(0 2px 3px rgba(0,0,0,.5)); position:relative; z-index:1;}
   .pgx{position:relative; display:inline-flex; align-items:center; justify-content:center; gap:1px; line-height:1; white-space:nowrap;}
@@ -467,7 +467,7 @@
   .rcard.prog-trade .art{background:radial-gradient(circle at 50% 45%,#fde047,#854d0e 85%);}    .rcard.prog-trade .nm{color:#713f12;}
   .rcard.prog-politics .art{background:radial-gradient(circle at 50% 45%,#60a5fa,#1e3a8a 85%);} .rcard.prog-politics .nm{color:#1e3a8a;}
   .rcard.prog-science{border-color:#166534;} .rcard.prog-trade{border-color:#854d0e;} .rcard.prog-politics{border-color:#1e3a8a;}
-  .rcard.prog .nm{font-size:7.6px; letter-spacing:.1px; line-height:1.05; white-space:normal; height:17px; display:flex; align-items:center; justify-content:center; margin-top:2px;}
+  .rcard.prog .nm{font-size:7.6px; letter-spacing:.1px; line-height:1.05; white-space:normal; flex:none; height:17px; display:flex; align-items:center; justify-content:center; margin-top:1px;}
   .rcard.prog .cnt{min-width:22px; height:22px; font-size:12.5px; top:-8px; right:-8px;}
   /* C&K hands hold up to 8 card types + progress cards: slightly smaller cards */
   body.ck #handBar{gap:8px; padding:12px 10px 8px;}
@@ -481,9 +481,10 @@
   #handBar.tight .rcard{width:42px !important; height:66px !important;}
   #handBar.tight .rcard .art{height:44px !important;}
   #handBar.tight .rcard.prog{width:48px !important;}
-  #handBar.tight .rcard .nm{font-size:7.4px !important; letter-spacing:.1px;}
+  #handBar.tight .rcard .nm{font-size:7.8px !important; letter-spacing:0; text-transform:none;}
   #handBar.tight .rcard .cnt{min-width:22px; height:22px; font-size:12.5px; top:-8px; right:-8px;}
-  #handBar.tighter .rcard + .rcard{margin-left:var(--ov,-14px);}
+  #handBar.tighter .rcard + .rcard{margin-left:var(--ov,-14px);} #handBar.tighter .rcard.face + .rcard.face{margin-left:var(--ovf,-14px);}
+  #handBar.tighter .rcard:not(:last-child) .nm{margin-right:var(--nm,0px);}      /* the name stands on the part the next card leaves free */
   #handBar.tighter .rcard, #handBar.tighter .rcard.s2, #handBar.tighter .rcard.s3{box-shadow:-4px 0 7px rgba(0,0,0,.4), 0 3px 6px rgba(0,0,0,.45);}
   #handBar.tighter .rcard .cnt{right:auto; left:-7px;}
   #handBar.tighter .rcard:hover{z-index:3;}
@@ -860,7 +861,8 @@
     .bt{gap:2px; min-height:44px; padding:3px 0; border-radius:9px;} .bt .bi{width:28px; height:22px;} .bt .bl{display:block; font-size:11px; font-weight:700; line-height:1.1;} .bt:disabled{opacity:.55;}
     #bottomBar{gap:5px;} body #handBar, body #handBar.tight{gap:5px; padding:10px 11px 5px 9px; border-radius:12px; scrollbar-width:none;} #handBar::-webkit-scrollbar{display:none;} #handBar .hand-sep{margin-inline:0;} body #handBar.tighter{padding-right:6px;} #handBar.tighter .hand-sep{margin-inline:-2px;} body #handBar.tighter .hand-label{font-size:17px; margin:0;}
     body #handBar .rcard, body #handBar.tight .rcard{width:42px !important; height:60px !important;} body #handBar .rcard .art, body #handBar.tight .rcard .art{height:42px !important;}
-    body #handBar .rcard.prog, body #handBar.tight .rcard.prog{width:45px !important;} body #handBar .rcard .nm{font-size:7.4px; letter-spacing:.1px;} #handBar .hand-label{font-size:20px;}
+    body #handBar .rcard.prog, body #handBar.tight .rcard.prog{width:45px !important;} #handBar .hand-label{font-size:20px;}
+    body #handBar .rcard .nm{font-size:8px !important; letter-spacing:0; text-transform:none; line-height:10px; margin-top:0;} body #handBar .rcard.prog .nm{line-height:1.05;}
     .trade-btn{width:42px; height:50px; padding:4px 2px; border-radius:12px;} .trade-btn svg{width:24px; height:21px;}
     .imp-btn{width:66px; padding:5px 4px; gap:3px; border-radius:12px;} .imp-btn > svg{width:30px; height:27px;} .imp-btn .ib-towers{gap:4px;} .imp-btn .ib-t{width:16px;} .imp-btn .ib-bars{gap:1px;} .imp-btn .ib-bars i{height:4px;}
     .die{width:34px; height:34px; border-radius:9px; padding:5px;} .die .pip{width:6px; height:6px;} .dice{gap:6px;}
@@ -3363,11 +3365,22 @@ function playerChipHTML(p){
 }
 function fitHand(){
   const el=document.getElementById("handBar"); el.classList.remove("tight","tighter"); el.classList.toggle("tossing",!!TOSS);
-  el.style.removeProperty("--ov");
+  el.style.removeProperty("--ov"); el.style.removeProperty("--ovf");
   if(el.scrollWidth>el.clientWidth+2){ el.classList.add("tight");
-    if(el.scrollWidth>el.clientWidth+2){ el.classList.add("tighter"); el.style.setProperty("--ov","0px");
-      const n=el.querySelectorAll(".rcard + .rcard").length, extra=el.scrollWidth-el.clientWidth+4;      // only neighbours overlap, not the cards on both sides of the divider
-      if(n) el.style.setProperty("--ov",-Math.min(32,Math.ceil(extra/n))+"px"); } } }
+    if(el.scrollWidth>el.clientWidth+2){ el.classList.add("tighter"); el.style.setProperty("--ov","0px"); el.style.setProperty("--ovf","0px");
+      // only neighbours overlap, not the cards on both sides of the divider. Resources go first, up to 18: they have no name to cover
+      const extra=el.scrollWidth-el.clientWidth+4, n=el.querySelectorAll(".rcard + .rcard").length, faces=el.querySelectorAll(".rcard.face + .rcard.face").length, named=n-faces;
+      let f=faces?Math.min(18,Math.ceil(extra/faces)):0, o=named?Math.max(0,Math.ceil((extra-f*faces)/named)):0;
+      if(n&&(o>f||!named)) f=o=Math.ceil(extra/n);
+      el.style.setProperty("--ov",-Math.min(32,o)+"px"); el.style.setProperty("--ovf",-Math.min(32,f)+"px");
+      el.style.setProperty("--nm",(o>3&&o<=12?o-3:0)+"px"); } }      // in a very full hand too little is left free: the name goes under the next card
+  fitNames(el); }
+// a card's name never runs past its card: it gets smaller until its longest word fits
+function fitNames(root){
+  for(const nm of root.querySelectorAll(".rcard .nm")){ nm.style.removeProperty("font-size");
+    const r=document.createRange(); r.selectNodeContents(nm);
+    for(let i=0;i<3;i++){ const k=nm.getBoundingClientRect().width/r.getBoundingClientRect().width, px=parseFloat(getComputedStyle(nm).fontSize);
+      if(!(k<1)||px<=5) break; nm.style.setProperty("font-size",Math.max(5,px*k*.985).toFixed(2)+"px","important"); } } }
 if(typeof window.addEventListener==="function") window.addEventListener("resize",()=>{ if(G) fitHand(); });
 function renderPanel(){
   if(TR&&TR.mode==="counter"&&!counterOpen()) TR=null;      // the offer it answers is gone
@@ -4047,7 +4060,7 @@ function showSpyModal(){
   showPlayerPickModal("🕵️ Spy","Look at their progress cards and take one",G.players.filter(q=>q.idx!==seat&&q.prog.length),q=>`${q.prog.length} card${q.prog.length===1?"":"s"}`,Q=>{
     let h=`${MX}<h2>🕵️ Take one from ${Q.name}</h2><div class="tile-grid">`;
     for(const k of new Set(Q.prog)) h+=`<button class="tile" data-sp="${k}" data-tip="${PROG[k].name}|${PROG[k].desc}">${progCardHTML(k)}</button>`;
-    openModal(h+`</div>`,"misc");
+    openModal(h+`</div>`,"misc"); fitNames(modal);
     modal.querySelector("#x").onclick=closeModal;
     modal.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>{ closeModal(); requestAction(seat,{kind:"play-prog",k:"spy",target:Q.idx,card:b.dataset.sp}); }); });
 }
@@ -5297,7 +5310,7 @@ function playCardFx(flows,{ps,handWas,slots,rolled}){
   }
 }
 function flyCard(html,a,z,delay,{fromHand,toHand,ms}){
-  const el=document.createElement("div"); el.className="cardfly"; el.innerHTML=html; document.body.appendChild(el);
+  const el=document.createElement("div"); el.className="cardfly"; el.innerHTML=html; document.body.appendChild(el); fitNames(el);
   const dx=z.x-a.x, dy=z.y-a.y, len=Math.hypot(dx,dy)||1, bow=Math.min(90,len*.22)*(dx<0?1:-1), N=20, kf=[];
   const mx=(a.x+z.x)/2-dy/len*bow, my=(a.y+z.y)/2+dx/len*bow, tilt=(dx<0?-1:1)*10;
   for(let i=0;i<=N;i++){ const o=i/N, u=o<.5?2*o*o:1-Math.pow(-2*o+2,2)/2, h=Math.sin(Math.PI*o);
